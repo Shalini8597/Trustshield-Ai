@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>TrustShield AI</title>
+<style>
+body{font-family:Arial;text-align:center;background:#f0f2f5}
+.box{background:white;width:400px;margin:50px auto;padding:20px;border-radius:10px}
+input{width:90%;padding:10px;margin:5px}
+button{padding:10px 20px;background:#007bff;color:white;border:none;border-radius:5px;cursor:pointer}
+#result{margin-top:15px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🛡️ TrustShield AI</h2>
+<input id="amount" type="number" placeholder="Amount - ex: 80000"><br>
+<input id="location" placeholder="Location - ex: Delhi"><br>
+<input id="device" placeholder="Device - ex: unknown"><br>
+<button onclick="check()">Check Transaction</button>
+<div id="result"></div>
+</div>
+<script>
+async function check(){
+  let data = {
+    amount: parseFloat(document.getElementById('amount').value),
+    location: document.getElementById('location').value,
+    device: document.getElementById('device').value,
+    time: "night"
+  };
+  let res = await fetch('http://127.0.0.1:8002/check-transaction', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  let out = await res.json();
+  document.getElementById('result').innerHTML = out.result + " - Score: " + out.risk_score + "<br>" + out.reasons.join(', ');
+  document.getElementById('result').style.color = out.result=='FRAUD' ? 'red' : out.result=='SUSPICIOUS' ? 'orange' : 'green';
+}
+</script>
+</body>
+</html>
